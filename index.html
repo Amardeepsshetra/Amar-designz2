@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amar · Windsor Web Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050810;
+  --bg2:#090e1c;
+  --bg3:#0d1526;
+  --gold:#c9a84c;
+  --gold2:rgba(201,168,76,0.15);
+  --gold3:rgba(201,168,76,0.35);
+  --white:#f0ede6;
+  --muted:#4a5568;
+  --muted2:#8892a4;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.1s;transform:translate(-50%,-50%)}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width 0.3s,height 0.3s,opacity 0.3s;opacity:0.5}
+
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9997;opacity:0.4}
+
+/* CINEMATIC INTRO */
+#intro{position:fixed;inset:0;background:#000;z-index:9990;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s ease}
+#intro.gone{opacity:0;pointer-events:none}
+.intro-text{font-family:'Playfair Display',serif;font-style:italic;font-size:32px;color:var(--gold);opacity:0;animation:introFade 2s ease forwards 0.3s;letter-spacing:4px}
+@keyframes introFade{0%{opacity:0;transform:scale(0.96)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:22px 6%;transition:all 0.4s}
+nav.scrolled{background:rgba(5,8,16,0.92);backdrop-filter:blur(20px);border-bottom:0.5px solid rgba(201,168,76,0.12);padding:16px 6%}
+.nav-logo{font-family:'Playfair Display',serif;font-style:italic;font-size:24px;color:var(--gold);letter-spacing:1px;text-decoration:none}
+.nav-logo span{color:var(--white);font-style:normal}
+.nav-links{display:flex;align-items:center;gap:36px;list-style:none}
+.nav-links a{color:var(--muted2);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;position:relative;transition:color 0.3s}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s}
+.nav-links a:hover{color:var(--white)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:transparent!important;border:1px solid var(--gold)!important;color:var(--gold)!important;padding:9px 22px!important;border-radius:3px!important;transition:all 0.3s!important;letter-spacing:2px!important}
+.nav-cta:hover{background:var(--gold)!important;color:var(--bg)!important}
+.nav-cta::after{display:none!important}
+.status-dot{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted2);letter-spacing:1px}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse2 2s infinite}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:120px 6% 80px;position:relative;overflow:hidden}
+.hero-watermark{position:absolute;font-family:'Playfair Display',serif;font-size:28vw;color:rgba(201,168,76,0.03);right:-5%;top:50%;transform:translateY(-50%);pointer-events:none;line-height:1;user-select:none;font-weight:700}
+.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
+.hero-glow{position:absolute;right:10%;top:30%;width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,0.04) 0%,transparent 70%);pointer-events:none}
+
+/* PARTICLES */
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;width:2px;height:2px;background:var(--gold);border-radius:50%;opacity:0;animation:float-up linear infinite}
+@keyframes float-up{0%{opacity:0;transform:translateY(100vh)}10%{opacity:0.6}90%{opacity:0.2}100%{opacity:0;transform:translateY(-10vh)}}
+
+.hero-left{position:relative;z-index:2}
+.hero-label{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:5px;color:var(--gold);margin-bottom:28px;opacity:0;animation:fadeUp 0.8s ease forwards 1.6s}
+.hero-headline{font-family:'Playfair Display',serif;font-size:clamp(52px,6vw,82px);line-height:1.05;margin-bottom:28px;overflow:hidden}
+.headline-line{display:block;overflow:hidden}
+.headline-word{display:inline-block;opacity:0;transform:translateY(60px);animation:wordUp 0.9s cubic-bezier(0.22,1,0.36,1) forwards}
+.hero-sub{font-size:16px;color:var(--muted2);line-height:1.8;max-width:440px;margin-bottom:44px;opacity:0;animation:fadeUp 0.8s ease forwards 2.4s}
+.hero-btns{display:flex;gap:16px;opacity:0;animation:fadeUp 0.8s ease forwards 2.7s}
+.btn-gold{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--bg);padding:15px 32px;border-radius:3px;font-weight:600;font-size:13px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:all 0.3s}
+.btn-gold:hover{background:#debb5f;transform:translateY(-3px);box-shadow:0 12px 32px rgba(201,168,76,0.25)}
+.btn-outline{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--white);padding:15px 32px;border-radius:3px;font-size:13px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,0.15);transition:all 0.3s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
+
+.hero-right{position:relative;z-index:2;display:flex;flex-direction:column;gap:20px;align-items:flex-end}
+.stat-card{background:rgba(255,255,255,0.03);border:0.5px solid rgba(201,168,76,0.2);border-top:2px solid var(--gold);border-radius:4px;padding:28px 36px;backdrop-filter:blur(16px);text-align:center;opacity:0;animation:fadeUp 0.8s ease forwards;width:220px}
+.stat-card:nth-child(1){animation-delay:1.9s;animation-name:floatCard1}
+.stat-card:nth-child(2){animation-delay:2.1s;animation-name:floatCard2}
+.stat-card:nth-child(3){animation-delay:2.3s;animation-name:floatCard3}
+@keyframes floatCard1{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0px);animation:float1 4s ease-in-out infinite 2.5s}}
+@keyframes floatCard2{0%{opacity:0;transform:translateY(30px)}100%{opacity:1}}
+@keyframes floatCard3{0%{opacity:0;transform:translateY(30px)}100%{opacity:1}}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes float2{0%,100%{transform:translateY(-6px)}50%{transform:translateY(4px)}}
+@keyframes float3{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--gold);line-height:1}
+.stat-stars{color:var(--gold);font-size:18px;letter-spacing:3px;margin-bottom:4px}
+.stat-lbl{font-size:11px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wordUp{to{opacity:1;transform:translateY(0)}}
+
+/* MARQUEE */
+.marquee-strip{background:var(--bg2);border-top:0.5px solid rgba(201,168,76,0.1);border-bottom:0.5px solid rgba(201,168,76,0.1);padding:16px 0;overflow:hidden;position:relative}
+.marquee-strip::before,.marquee-strip::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2}
+.marquee-strip::before{left:0;background:linear-gradient(90deg,var(--bg2),transparent)}
+.marquee-strip::after{right:0;background:linear-gradient(-90deg,var(--bg2),transparent)}
+.marquee-track{display:flex;gap:0;animation:marquee 28s linear infinite;width:max-content}
+.marquee-track span{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:4px;color:var(--muted2);white-space:nowrap;padding:0 32px}
+.marquee-track span.sep{color:var(--gold);padding:0}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTION COMMON */
+section{padding:110px 6%}
+.s-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:6px;color:var(--gold);margin-bottom:14px;opacity:0;transform:translateX(-20px);transition:all 0.7s}
+.s-label.visible{opacity:1;transform:translateX(0)}
+.s-heading{font-family:'Playfair Display',serif;font-size:clamp(38px,4.5vw,58px);line-height:1.1;margin-bottom:20px;opacity:0;transform:translateY(30px);transition:all 0.8s 0.1s}
+.s-heading.visible{opacity:1;transform:translateY(0)}
+.s-heading em{font-style:italic;color:var(--gold)}
+.s-sub{font-size:15px;color:var(--muted2);line-height:1.8;max-width:520px;margin-bottom:60px;opacity:0;transition:opacity 0.8s 0.2s}
+.s-sub.visible{opacity:1}
+
+/* SERVICES */
+.services-section{background:var(--bg2)}
+.services-watermark{position:absolute;font-family:'Playfair Display',serif;font-size:20vw;color:rgba(201,168,76,0.025);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;user-select:none;font-weight:700;white-space:nowrap}
+.services-section{position:relative;overflow:hidden}
+.tags-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:56px;opacity:0;transition:opacity 0.8s 0.3s}
+.tags-row.visible{opacity:1}
+.tag{font-size:12px;letter-spacing:1.5px;color:var(--muted2);border:0.5px solid rgba(255,255,255,0.1);padding:8px 16px;border-radius:2px;transition:all 0.3s;cursor:default;text-transform:uppercase}
+.tag:hover{border-color:var(--gold);color:var(--gold)}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feat-card{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.07);border-top:2px solid transparent;border-radius:4px;padding:36px 28px;transition:all 0.4s;opacity:0;transform:translateY(30px)}
+.feat-card.visible{opacity:1;transform:translateY(0)}
+.feat-card:hover{border-top-color:var(--gold);transform:translateY(-6px);background:rgba(201,168,76,0.03);border-color:rgba(201,168,76,0.2)}
+.feat-icon{font-size:36px;margin-bottom:20px}
+.feat-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:12px}
+.feat-desc{font-size:14px;color:var(--muted2);line-height:1.8}
+
+/* PRICING */
+.pricing-section{background:var(--bg);position:relative;overflow:hidden}
+.pricing-watermark{position:absolute;font-family:'Bebas Neue',sans-serif;font-size:18vw;color:rgba(201,168,76,0.02);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;user-select:none;letter-spacing:8px;white-space:nowrap}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+.price-card{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.08);border-radius:4px;padding:44px 32px;position:relative;transition:all 0.4s;opacity:0;transform:scale(0.95)}
+.price-card.visible{opacity:1;transform:scale(1)}
+.price-card:hover{transform:translateY(-8px) scale(1.01);border-color:rgba(201,168,76,0.3);background:rgba(201,168,76,0.03)}
+.price-card.featured{border-color:rgba(201,168,76,0.4);box-shadow:0 0 40px rgba(201,168,76,0.08)}
+.price-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;padding:5px 20px;border-radius:0 0 4px 4px;white-space:nowrap}
+.price-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:5px;color:var(--muted2);margin-bottom:20px}
+.price-num{font-family:'Bebas Neue',sans-serif;font-size:58px;color:var(--gold);line-height:1;margin-bottom:4px}
+.price-num sup{font-size:24px;vertical-align:top;margin-top:10px;display:inline-block}
+.price-period{font-size:12px;color:var(--muted2);letter-spacing:1px;margin-bottom:8px}
+.price-setup{font-size:12px;color:var(--muted);margin-bottom:28px;padding-bottom:28px;border-bottom:0.5px solid rgba(255,255,255,0.06)}
+.price-features{list-style:none;margin-bottom:36px}
+.price-features li{font-size:13px;color:var(--muted2);padding:8px 0;border-bottom:0.5px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:10px}
+.price-features li::before{content:'✦';color:var(--gold);font-size:9px;flex-shrink:0}
+.price-btn{display:block;width:100%;text-align:center;padding:15px;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;text-decoration:none;transition:all 0.3s;cursor:pointer;border:none;font-family:'Bebas Neue',sans-serif}
+.price-btn-outline{background:transparent;border:1px solid rgba(201,168,76,0.4);color:var(--gold)}
+.price-btn-outline:hover{background:var(--gold);color:var(--bg)}
+.price-btn-solid{background:var(--gold);color:var(--bg)}
+.price-btn-solid:hover{background:#debb5f;transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,0.25)}
+.trust-strip{display:flex;justify-content:center;gap:48px;margin-top:48px;flex-wrap:wrap;opacity:0;transition:opacity 0.8s 0.5s}
+.trust-strip.visible{opacity:1}
+.trust-item{font-size:12px;color:var(--muted2);letter-spacing:1.5px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.trust-item span{color:var(--gold)}
+
+/* PORTFOLIO */
+.portfolio-section{background:var(--bg2);position:relative}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.proj-card{background:var(--bg3);border:0.5px solid rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;transition:all 0.4s;opacity:0;transform:translateY(30px);cursor:pointer}
+.proj-card.visible{opacity:1;transform:translateY(0)}
+.proj-card:hover{transform:translateY(-8px);border-color:rgba(201,168,76,0.25)}
+.proj-top{height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.proj-top-1{background:linear-gradient(135deg,#0a1628,#1a3a6b)}
+.proj-top-2{background:linear-gradient(135deg,#1a0a00,#4a2800)}
+.proj-top-3{background:linear-gradient(135deg,#0a1a0a,#1a3a1a)}
+.proj-mock{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;opacity:0.4}
+.proj-accent{position:absolute;top:0;left:0;right:0;height:3px}
+.proj-accent-1{background:var(--gold)}
+.proj-accent-2{background:#c9844c}
+.proj-accent-3{background:#4ca884}
+.proj-body{padding:24px}
+.proj-cat{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.proj-name{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:10px}
+.proj-desc{font-size:13px;color:var(--muted2);line-height:1.7;margin-bottom:16px}
+.proj-link{font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:gap 0.2s}
+.proj-link:hover{gap:10px}
+
+/* TESTIMONIALS */
+.testimonials-section{background:var(--bg)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.testi-card{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.07);border-radius:4px;padding:32px;transition:all 0.4s;opacity:0;transform:translateY(24px)}
+.testi-card.visible{opacity:1;transform:translateY(0)}
+.testi-card:hover{border-color:rgba(201,168,76,0.25);transform:translateY(-4px)}
+.testi-stars{color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:16px}
+.testi-quote{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:rgba(240,237,230,0.8);line-height:1.8;margin-bottom:24px}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--bg)}
+.testi-name{font-size:13px;font-weight:500}
+.testi-biz{font-size:11px;color:var(--muted2);letter-spacing:1px}
+
+/* CONTACT */
+.contact-section{background:var(--bg2);position:relative;overflow:hidden}
+.contact-watermark{position:absolute;font-family:'Playfair Display',serif;font-style:italic;font-size:16vw;color:rgba(201,168,76,0.025);bottom:-5%;right:-2%;pointer-events:none;user-select:none}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.contact-info h3{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--muted2);margin-bottom:16px}
+.contact-info p{font-size:15px;color:var(--muted2);line-height:1.8;margin-bottom:32px}
+.c-item{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.c-icon{width:44px;height:44px;border:0.5px solid rgba(201,168,76,0.25);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:rgba(201,168,76,0.05)}
+.c-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.c-val{font-size:14px;color:var(--white)}
+.c-val a{color:var(--gold);text-decoration:none}
+.contact-form{position:relative;z-index:2}
+.form-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--gold);margin-bottom:6px}
+.form-sub{font-size:13px;color:var(--muted2);margin-bottom:28px;letter-spacing:0.5px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.f-group{margin-bottom:16px}
+.f-group label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:8px}
+.f-group input,.f-group select,.f-group textarea{width:100%;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.1);border-radius:3px;padding:13px 16px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border 0.2s}
+.f-group input:focus,.f-group select:focus,.f-group textarea:focus{border-color:var(--gold);background:rgba(201,168,76,0.03)}
+.f-group select option{background:var(--bg);color:var(--white)}
+.f-group textarea{height:110px;resize:vertical}
+.f-submit{width:100%;background:var(--gold);color:var(--bg);border:none;padding:16px;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;cursor:pointer;transition:all 0.3s;margin-top:6px}
+.f-submit:hover{background:#debb5f;transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,0.25)}
+
+/* TOAST */
+.toast{position:fixed;bottom:32px;right:32px;background:var(--bg3);border:0.5px solid var(--gold);border-left:3px solid var(--gold);padding:18px 24px;border-radius:4px;font-size:14px;color:var(--white);z-index:9999;transform:translateY(80px);opacity:0;transition:all 0.5s cubic-bezier(0.22,1,0.36,1)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* BIG CTA */
+.cta-section{background:var(--bg);padding:120px 6%;text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(201,168,76,0.04),transparent)}
+.cta-divider{display:flex;align-items:center;gap:0;justify-content:center;margin-bottom:48px}
+.cta-line{flex:1;height:0.5px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.3),transparent)}
+.cta-glyph{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--gold);padding:0 24px}
+.cta-big{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,68px);line-height:1.1;margin-bottom:24px}
+.cta-big em{font-style:italic;color:var(--gold)}
+.cta-sub{font-size:16px;color:var(--muted2);margin-bottom:48px}
+.marquee-big{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:5px;color:var(--muted);overflow:hidden;margin-bottom:48px;position:relative}
+.marquee-big::before,.marquee-big::after{content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2}
+.marquee-big::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.marquee-big::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.marquee-inner{display:flex;width:max-content;animation:marquee 18s linear infinite}
+.marquee-inner span{padding:0 40px;white-space:nowrap}
+.marquee-inner em{color:var(--gold);font-style:normal}
+
+/* FOOTER */
+footer{background:var(--bg2);padding:48px 6%;border-top:0.5px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px}
+.footer-logo{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:var(--gold)}
+.footer-copy{font-size:12px;color:var(--muted);letter-spacing:1px}
+.footer-links{display:flex;gap:28px}
+.footer-links a{font-size:11px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color 0.2s}
+.footer-links a:hover{color:var(--gold)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:5000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(8px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--bg3);border:0.5px solid rgba(201,168,76,0.3);border-top:2px solid var(--gold);border-radius:6px;padding:48px;max-width:480px;width:90%;transform:scale(0.95);transition:transform 0.3s}
+.modal-overlay.open .modal-box{transform:scale(1)}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--gold);margin-bottom:8px}
+.modal-sub{font-size:13px;color:var(--muted2);margin-bottom:28px;line-height:1.6}
+.modal-price{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--white);line-height:1;margin-bottom:4px}
+.modal-period{font-size:12px;color:var(--muted2);margin-bottom:24px}
+.modal-note{font-size:12px;color:var(--muted);background:rgba(201,168,76,0.06);border:0.5px solid rgba(201,168,76,0.15);border-radius:3px;padding:12px 16px;margin-bottom:28px;line-height:1.6}
+.modal-stripe-btn{width:100%;background:var(--gold);color:var(--bg);border:none;padding:16px;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;cursor:pointer;transition:all 0.3s;margin-bottom:12px}
+.modal-stripe-btn:hover{background:#debb5f}
+.modal-cancel{width:100%;background:transparent;color:var(--muted2);border:none;font-size:13px;cursor:pointer;padding:8px;transition:color 0.2s}
+.modal-cancel:hover{color:var(--white)}
+</style>
+</head>
+<body>
+
+<!-- CINEMATIC INTRO -->
+<div id="intro">
+  <div class="intro-text">Amar · 美</div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Amar <span>· Web</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact" class="nav-cta">LET'S TALK →</a></li>
+  </ul>
+  <div class="status-dot"><div class="dot"></div>Available · Windsor ON</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-watermark">美</div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-left">
+    <div class="hero-label">Windsor · Ontario · Web Design</div>
+    <h1 class="hero-headline">
+      <span class="headline-line"><span class="headline-word" style="animation-delay:1.7s">We</span> <span class="headline-word" style="animation-delay:1.85s">Build</span></span>
+      <span class="headline-line"><span class="headline-word" style="animation-delay:2.0s">Websites</span> <span class="headline-word" style="animation-delay:2.15s;color:var(--gold)">That</span></span>
+      <span class="headline-line"><span class="headline-word" style="animation-delay:2.3s">Win</span> <span class="headline-word" style="animation-delay:2.45s">Business.</span></span>
+    </h1>
+    <p class="hero-sub">Premium web design for Windsor's local businesses. No templates. No shortcuts. Just results that bring clients through your door.</p>
+    <div class="hero-btns">
+      <a href="#pricing" class="btn-gold">VIEW PRICING →</a>
+      <a href="#work" class="btn-outline">SEE OUR WORK →</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="stat-card">
+      <div class="stat-num" data-count="15">0</div>
+      <div class="stat-lbl">Websites Delivered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-stars">★★★★★</div>
+      <div class="stat-num">5.0</div>
+      <div class="stat-lbl">Client Rating</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">48<span style="font-size:24px">hr</span></div>
+      <div class="stat-lbl">First Draft Delivered</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span>WINDSOR WEB DESIGN</span><span class="sep">·</span>
+    <span>PREMIUM BUILDS</span><span class="sep">·</span>
+    <span>LOCAL BUSINESSES</span><span class="sep">·</span>
+    <span>FAST DELIVERY</span><span class="sep">·</span>
+    <span>NO TEMPLATES</span><span class="sep">·</span>
+    <span>BUILT TO CONVERT</span><span class="sep">·</span>
+    <span>5-STAR RESULTS</span><span class="sep">·</span>
+    <span>WINDSOR WEB DESIGN</span><span class="sep">·</span>
+    <span>PREMIUM BUILDS</span><span class="sep">·</span>
+    <span>LOCAL BUSINESSES</span><span class="sep">·</span>
+    <span>FAST DELIVERY</span><span class="sep">·</span>
+    <span>NO TEMPLATES</span><span class="sep">·</span>
+    <span>BUILT TO CONVERT</span><span class="sep">·</span>
+    <span>5-STAR RESULTS</span><span class="sep">·</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services-section" id="services">
+  <div class="services-watermark">SERVICE</div>
+  <div class="s-label">二 · SERVICES</div>
+  <h2 class="s-heading">Everything Your<br>Business <em>Needs.</em></h2>
+  <p class="s-sub">Every site is built from scratch. No page builders. No recycled templates. Just clean, fast, conversion-focused design.</p>
+  <div class="tags-row">
+    <div class="tag">SEO Setup</div><div class="tag">Mobile Responsive</div><div class="tag">Booking System</div><div class="tag">Online Payments</div><div class="tag">Google Maps</div><div class="tag">Review Integration</div><div class="tag">Custom Domain</div><div class="tag">Speed Optimized</div><div class="tag">Analytics</div><div class="tag">Social Links</div><div class="tag">Contact Forms</div><div class="tag">Hosting Included</div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🎨</div>
+      <div class="feat-title">Custom Design</div>
+      <div class="feat-desc">No Wix. No templates. Every site is handcrafted from zero to reflect your brand, your story, your customers.</div>
+    </div>
+    <div class="feat-card" style="transition-delay:0.15s">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title">Fast Delivery</div>
+      <div class="feat-desc">First draft in 48 hours. Full site live in under 2 weeks. We move fast because your business can't afford to wait.</div>
+    </div>
+    <div class="feat-card" style="transition-delay:0.3s">
+      <div class="feat-icon">🔧</div>
+      <div class="feat-title">Ongoing Support</div>
+      <div class="feat-desc">We don't disappear after launch. Monthly and yearly plans include full support, edits, and performance monitoring.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="pricing-watermark">PRICING</div>
+  <div class="s-label">三 · PRICING</div>
+  <h2 class="s-heading">Simple,<br><em>Honest</em> Pricing.</h2>
+  <p class="s-sub">No hidden fees. No surprise invoices. Choose the plan that fits your business and let's get to work.</p>
+
+  <div class="pricing-grid">
+    <!-- CARD 1 -->
+    <div class="price-card">
+      <div class="price-label">Own It Forever</div>
+      <div class="price-num"><sup>$</sup>4,999<sup style="font-size:18px">.99</sup></div>
+      <div class="price-period">One-time payment</div>
+      <div class="price-setup">You own the site 100% · No monthly fees</div>
+      <ul class="price-features">
+        <li>5–8 Page Custom Website</li>
+        <li>Mobile Responsive Design</li>
+        <li>Booking / Contact Form</li>
+        <li>Google Maps Integration</li>
+        <li>SEO Foundation Setup</li>
+        <li>30 Days Post-Launch Support</li>
+        <li>Domain & Hosting Guidance</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="openModal('one')">GET STARTED →</button>
+    </div>
+
+    <!-- CARD 2 FEATURED -->
+    <div class="price-card featured">
+      <div class="price-badge">MOST FLEXIBLE</div>
+      <div class="price-label" style="margin-top:16px">Grow Monthly</div>
+      <div class="price-num"><sup>$</sup>199<sup style="font-size:18px">.99</sup></div>
+      <div class="price-period">per month</div>
+      <div class="price-setup">+ $499.99 one-time setup fee · Auto-billed monthly</div>
+      <ul class="price-features">
+        <li>Everything in Full Website</li>
+        <li>Monthly Updates & Edits</li>
+        <li>Hosting Included</li>
+        <li>Speed & Security Monitoring</li>
+        <li>New Section Additions</li>
+        <li>Priority Support</li>
+        <li>Cancel Anytime</li>
+      </ul>
+      <button class="price-btn price-btn-solid" onclick="openModal('monthly')">START MONTHLY →</button>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="price-card" style="transition-delay:0.2s">
+      <div class="price-label">Commit & Save</div>
+      <div class="price-num"><sup>$</sup>1,999<sup style="font-size:18px">.99</sup></div>
+      <div class="price-period">per year · Save $400 vs monthly</div>
+      <div class="price-setup">+ $499.99 one-time setup fee · Auto-billed yearly</div>
+      <ul class="price-features">
+        <li>Everything in Monthly</li>
+        <li>Priority Queue — Front of Line</li>
+        <li>Quarterly Strategy Call</li>
+        <li>2 Free Landing Pages/Year</li>
+        <li>Annual Performance Report</li>
+        <li>Locked-In Rate Guarantee</li>
+        <li>Best Rate — Period</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="openModal('yearly')">START YEARLY →</button>
+    </div>
+  </div>
+
+  <div class="trust-strip">
+    <div class="trust-item"><span>🔒</span> Stripe Secured</div>
+    <div class="trust-item"><span>📧</span> Instant Confirmation</div>
+    <div class="trust-item"><span>🔄</span> Cancel Anytime</div>
+    <div class="trust-item"><span>🇨🇦</span> Windsor-Based</div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="portfolio-section" id="work">
+  <div class="s-label">四 · WORK</div>
+  <h2 class="s-heading">Built for Windsor<br><em>Businesses.</em></h2>
+  <p class="s-sub">Real sites. Real results. Built for the businesses that keep Windsor running.</p>
+  <div class="proj-grid">
+    <div class="proj-card">
+      <div class="proj-top proj-top-1"><div class="proj-accent proj-accent-1"></div><div class="proj-mock">PLUMBING</div></div>
+      <div class="proj-body">
+        <div class="proj-cat">Trades & Home Services</div>
+        <div class="proj-name">Bubby's Plumbing</div>
+        <div class="proj-desc">24/7 emergency plumbing site with online booking, click-to-call, and Google review integration.</div>
+        <a href="#" class="proj-link">VIEW SITE →</a>
+      </div>
+    </div>
+    <div class="proj-card" style="transition-delay:0.15s">
+      <div class="proj-top proj-top-2"><div class="proj-accent proj-accent-2"></div><div class="proj-mock">RESTAURANT</div></div>
+      <div class="proj-body">
+        <div class="proj-cat">Restaurant & Café</div>
+        <div class="proj-name">Walkerville Eats</div>
+        <div class="proj-desc">Warm, appetite-driving restaurant site with online menu, hours, reservations, and social feed.</div>
+        <a href="#" class="proj-link">VIEW SITE →</a>
+      </div>
+    </div>
+    <div class="proj-card" style="transition-delay:0.3s">
+      <div class="proj-top proj-top-3"><div class="proj-accent proj-accent-3"></div><div class="proj-mock">WELLNESS</div></div>
+      <div class="proj-body">
+        <div class="proj-cat">Health & Beauty</div>
+        <div class="proj-name">LaSalle Wellness</div>
+        <div class="proj-desc">Clean, serene spa site with appointment booking, service menu, and team profiles.</div>
+        <a href="#" class="proj-link">VIEW SITE →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="reviews">
+  <div class="s-label">五 · CLIENTS</div>
+  <h2 class="s-heading">What Windsor <em>Says.</em></h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Working with Amar was the best business decision we made this year. Our phone hasn't stopped ringing since the site went live."</p>
+      <div class="testi-author"><div class="testi-avatar">AD</div><div><div class="testi-name">Alex D.</div><div class="testi-biz">Plumber · Windsor ON</div></div></div>
+    </div>
+    <div class="testi-card" style="transition-delay:0.15s">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"I was skeptical about spending money on a website. Within 3 weeks I had 6 new bookings directly from it. Best investment ever."</p>
+      <div class="testi-author"><div class="testi-avatar">MS</div><div><div class="testi-name">Maria S.</div><div class="testi-biz">Nail Studio · LaSalle ON</div></div></div>
+    </div>
+    <div class="testi-card" style="transition-delay:0.3s">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Professional, fast, and actually listened to what I wanted. The site looks better than companies 10x our size."</p>
+      <div class="testi-author"><div class="testi-avatar">JT</div><div><div class="testi-name">James T.</div><div class="testi-biz">HVAC · Windsor ON</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BIG CTA -->
+<section class="cta-section">
+  <div class="cta-divider"><div class="cta-line"></div><div class="cta-glyph">美</div><div class="cta-line"></div></div>
+  <h2 class="cta-big">Ready to Build<br>Something <em>Great?</em></h2>
+  <p class="cta-sub">Let's turn your business into Windsor's most impressive website.</p>
+  <div class="marquee-big">
+    <div class="marquee-inner">
+      <span>SO NOW IS THE TIME <em>·</em> SO NOW IS THE TIME <em>·</em> SO NOW IS THE TIME <em>·</em> SO NOW IS THE TIME <em>·</em></span>
+      <span>SO NOW IS THE TIME <em>·</em> SO NOW IS THE TIME <em>·</em> SO NOW IS THE TIME <em>·</em> SO NOW IS THE TIME <em>·</em></span>
+    </div>
+  </div>
+  <a href="#contact" class="btn-gold" style="font-size:13px;letter-spacing:3px">START YOUR PROJECT →</a>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-watermark">Contact</div>
+  <div class="s-label">六 · CONTACT</div>
+  <h2 class="s-heading">Let's Build<br><em>Something.</em></h2>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>Book a free discovery call.</h3>
+      <p>Tell me about your business and what you need. I reply within 4 hours — no back-and-forth, no pushy sales calls. Just a real conversation.</p>
+      <div class="c-item"><div class="c-icon">📧</div><div><div class="c-label">Email</div><div class="c-val"><a href="mailto:hello@amar.ca">hello@amar.ca</a></div></div></div>
+      <div class="c-item"><div class="c-icon">📍</div><div><div class="c-label">Location</div><div class="c-val">Windsor, Ontario, Canada</div></div></div>
+      <div class="c-item"><div class="c-icon">⚡</div><div><div class="c-label">Response Time</div><div class="c-val">Within 4 hours · Mon–Sat</div></div></div>
+      <div style="margin-top:32px"><a href="#pricing" class="btn-gold" style="display:inline-flex">VIEW PRICING →</a></div>
+    </div>
+    <div class="contact-form">
+      <div class="form-title">SEND A MESSAGE</div>
+      <div class="form-sub">We'll be in touch within 4 hours.</div>
+      <div class="f-row">
+        <div class="f-group"><label>Your Name</label><input type="text" id="c-name" placeholder="John Smith"></div>
+        <div class="f-group"><label>Business Name</label><input type="text" id="c-biz" placeholder="Smith Plumbing"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-group"><label>Email</label><input type="email" id="c-email" placeholder="john@email.com"></div>
+        <div class="f-group"><label>Phone</label><input type="tel" id="c-phone" placeholder="+1 519-000-0000"></div>
+      </div>
+      <div class="f-group"><label>Service Interest</label>
+        <select id="c-service">
+          <option value="">— Select a plan —</option>
+          <option>Full Website — $4,999.99</option>
+          <option>Monthly Subscription — $199.99/mo</option>
+          <option>Yearly Subscription — $1,999.99/yr</option>
+          <option>Not Sure Yet</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Message</label><textarea id="c-msg" placeholder="Tell me about your business and what you need..."></textarea></div>
+      <button class="f-submit" onclick="submitContact()">SEND MESSAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Amar</div>
+  <div class="footer-copy">© 2026 · Windsor, Ontario · All Rights Reserved · Designed & Built by Amar</div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">FULL WEBSITE</div>
+    <div class="modal-sub" id="modal-sub">One-time payment. You own everything.</div>
+    <div class="modal-price" id="modal-price">$4,999.99</div>
+    <div class="modal-period" id="modal-period">One-time · No monthly fees</div>
+    <div class="modal-note" id="modal-note">🔒 Payments are processed securely through Stripe. Your card details are never stored on our servers. You'll receive an instant email confirmation.</div>
+    <button class="modal-stripe-btn" id="modal-btn" onclick="handlePayment()">🔒 PAY SECURELY WITH STRIPE</button>
+    <button class="modal-cancel" onclick="closeModal()">← Go back</button>
+  </div>
+</div>
+
+<script>
+// INTRO
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('intro').classList.add('gone');
+  },2200);
+});
+
+// CUSTOM CURSOR
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function lerpCursor(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(lerpCursor);
+}lerpCursor();
+document.querySelectorAll('a,button,.price-card,.proj-card,.testi-card,.feat-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='52px';ring.style.height='52px';ring.style.opacity='0.8';cursor.style.transform='translate(-50%,-50%) scale(0.4)'});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.opacity='0.5';cursor.style.transform='translate(-50%,-50%) scale(1)'});
+});
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// PARTICLES
+const pc=document.getElementById('particles');
+for(let i=0;i<22;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;opacity:${0.2+Math.random()*0.5}`;
+  pc.appendChild(p);
+}
+
+// SCROLL ANIMATIONS
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      // stagger children
+      e.target.querySelectorAll('.feat-card,.price-card,.proj-card,.testi-card').forEach((c,i)=>{
+        setTimeout(()=>c.classList.add('visible'),i*120);
+      });
+    }
+  });
+},{threshold:0.12});
+
+document.querySelectorAll('.s-label,.s-heading,.s-sub,.tags-row,.trust-strip').forEach(el=>io.observe(el));
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+// COUNTER
+const counterIO=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting&&e.target.dataset.count){
+      const target=+e.target.dataset.count;
+      let cur=0;const step=target/40;
+      const t=setInterval(()=>{cur=Math.min(cur+step,target);e.target.textContent=Math.floor(cur)+(target===15?'+':'');if(cur>=target)clearInterval(t);},40);
+      counterIO.unobserve(e.target);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('[data-count]').forEach(el=>counterIO.observe(el));
+
+// MODAL
+let currentPlan='';
+const plans={
+  one:{title:'FULL WEBSITE',sub:'One-time payment. You own 100% of the site.',price:'$4,999.99',period:'One-time · No monthly fees',note:'🔒 Secure one-time payment via Stripe. Includes 30 days post-launch support, full source files, and domain/hosting guidance.'},
+  monthly:{title:'MONTHLY SUBSCRIPTION',sub:'Setup fee today, then billed monthly.',price:'$199.99 / mo',period:'+ $499.99 setup fee on first invoice',note:'🔒 Your first charge will be $699.98 ($499.99 setup + first month). Then $199.99/month automatically. Cancel anytime from your client dashboard.'},
+  yearly:{title:'YEARLY SUBSCRIPTION',sub:'Best value. Setup fee + annual billing.',price:'$1,999.99 / yr',period:'+ $499.99 setup fee on first invoice',note:'🔒 Your first charge will be $2,499.98 ($499.99 setup + first year). Then $1,999.99/year automatically. Saves you ~$400 vs monthly. Locked-in rate guaranteed.'}
+};
+function openModal(plan){
+  currentPlan=plan;
+  const p=plans[plan];
+  document.getElementById('modal-title').textContent=p.title;
+  document.getElementById('modal-sub').textContent=p.sub;
+  document.getElementById('modal-price').textContent=p.price;
+  document.getElementById('modal-period').textContent=p.period;
+  document.getElementById('modal-note').textContent=p.note;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal()});
+
+function handlePayment(){
+  showToast('✦ Redirecting to secure Stripe checkout...');
+  setTimeout(()=>{
+    closeModal();
+    showToast('✦ In production, Stripe Checkout would open here. Connect your Stripe key to go live!');
+  },1800);
+}
+
+// CONTACT SUBMIT
+function submitContact(){
+  const n=document.getElementById('c-name').value;
+  const e=document.getElementById('c-email').value;
+  const s=document.getElementById('c-service').value;
+  if(!n||!e){showToast('✦ Please fill in your name and email.');return;}
+  showToast('✦ Message received! I\'ll be in touch within 4 hours.');
+  ['c-name','c-biz','c-email','c-phone','c-service','c-msg'].forEach(id=>{document.getElementById(id).value=''});
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+</script>
+</body>
+</html>
